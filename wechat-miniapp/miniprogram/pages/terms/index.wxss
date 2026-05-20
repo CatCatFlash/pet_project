@@ -1,0 +1,4 @@
+.policy-line {
+  margin-bottom: 12rpx;
+  line-height: 1.6;
+}

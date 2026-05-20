@@ -1,0 +1,23 @@
+<view class="page-container">
+  <view class="section-card">
+    <view class="section-title">给它起个名字</view>
+    <view class="muted">任务编号：{{ taskId }}</view>
+    <view class="muted">宠物类型：{{ petType === 'dog' ? '狗狗' : '猫咪' }}</view>
+    <view wx:if="{{previewImageUrl}}" class="muted">预览图：{{ previewImageUrl }}</view>
+    <input
+      class="name-input"
+      placeholder="输入宠物名字"
+      value="{{petName}}"
+      maxlength="32"
+      bindinput="onNameInput"
+    />
+  </view>
+
+  <view class="section-card" wx:if="{{errorText}}">
+    <view class="error-text">{{ errorText }}</view>
+  </view>
+
+  <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting || !petName}}" bindtap="submitCreate">
+    {{ submitting ? "创建中..." : "确认创建宠物" }}
+  </button>
+</view>

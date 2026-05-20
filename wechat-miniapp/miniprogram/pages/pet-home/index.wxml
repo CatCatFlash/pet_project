@@ -1,0 +1,138 @@
+<view class="page-container">
+  <view wx:if="{{loading}}" class="section-card">
+    <view class="muted">正在加载宠物信息...</view>
+  </view>
+
+  <view wx:if="{{errorText}}" class="section-card">
+    <view class="error-text">{{errorText}}</view>
+    <button class="btn-primary" bindtap="refreshPetData">重新加载</button>
+  </view>
+
+  <view wx:if="{{emptyText}}" class="section-card">
+    <view class="muted">{{emptyText}}</view>
+  </view>
+
+  <block wx:if="{{petDetail && petState}}">
+    <view class="section-card pet-info-card">
+      <view class="pet-head">
+        <view>
+          <view class="section-title">{{petDetail.petName}}</view>
+          <view class="muted">类型：{{petTypeText}}</view>
+          <view class="muted">编号：{{petDetail.petId}}</view>
+        </view>
+      </view>
+      <image
+        wx:if="{{petDetail.generatedImageUrl}}"
+        src="{{petDetail.generatedImageUrl}}"
+        mode="aspectFill"
+        class="pet-image"
+      />
+      <view class="welcome-text">{{welcomeText}}</view>
+      <view class="muted">{{displayTextCn}}</view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">当前状态</view>
+      <view class="state-grid">
+        <view class="state-item">
+          <view class="state-label">关系阶段</view>
+          <view class="state-value">{{relationshipStageText}}</view>
+        </view>
+        <view class="state-item">
+          <view class="state-label">心情阶段</view>
+          <view class="state-value">{{moodStageText}}</view>
+        </view>
+        <view class="state-item">
+          <view class="state-label">体力阶段</view>
+          <view class="state-value">{{conditionStageText}}</view>
+        </view>
+      </view>
+      <view class="muted">亲密度 {{petState.intimacy}} / 心情 {{petState.mood}} / 状态 {{petState.condition}}</view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-title">日常互动</view>
+      <view class="action-wrap">
+        <button class="action-btn" disabled="{{actionLoading}}" loading="{{actionLoading}}" bindtap="onPetTap">抚摸</button>
+        <button class="action-btn" disabled="{{actionLoading}}" loading="{{actionLoading}}" bindtap="onFeedTap">喂食</button>
+        <button class="action-btn" disabled="{{actionLoading}}" loading="{{actionLoading}}" bindtap="onDrinkTap">喝水</button>
+        <button class="action-btn" disabled="{{actionLoading}}" bindtap="goChat">去聊天</button>
+      </view>
+      <view class="muted" wx:if="{{actionLoading}}">互动进行中...</view>
+    </view>
+
+    <view class="section-card" wx:if="{{interactionResult}}">
+      <view class="section-title">最近互动反馈</view>
+      <view>互动类型：{{interactionTypeText}}</view>
+      <view>反馈文案：{{interactionMessageText}}</view>
+      <view>情绪：{{interactionEmotionText}}</view>
+      <view>动画标识：{{interactionResult.reaction.animation}}</view>
+      <view class="muted">
+        本次变化：亲密度 {{interactionResult.stateUpdate.intimacyDelta >= 0 ? '+' : ''}}{{interactionResult.stateUpdate.intimacyDelta}}，
+        心情 {{interactionResult.stateUpdate.moodDelta >= 0 ? '+' : ''}}{{interactionResult.stateUpdate.moodDelta}}，
+        状态 {{interactionResult.stateUpdate.conditionDelta >= 0 ? '+' : ''}}{{interactionResult.stateUpdate.conditionDelta}}
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-head">
+        <view class="section-title">历史聊天</view>
+        <view class="section-link" bindtap="goChat">查看全部</view>
+      </view>
+
+      <view wx:if="{{chatLoading}}" class="muted">正在整理历史聊天...</view>
+      <view wx:if="{{chatErrorText}}" class="error-text">{{chatErrorText}}</view>
+      <view wx:if="{{chatEmptyText && !chatLoading}}" class="muted">{{chatEmptyText}}</view>
+
+      <view wx:if="{{chatPreviewList.length > 0}}" class="chat-preview-list">
+        <block wx:for="{{chatPreviewList}}" wx:key="id">
+          <view class="chat-preview-item">
+            <view class="chat-preview-head">
+              <view class="chat-preview-role">{{item.roleText}}</view>
+              <view class="chat-preview-time">{{item.createdAtText}}</view>
+            </view>
+            <view class="chat-preview-content">{{item.content}}</view>
+            <view wx:if="{{item.emotionText}}" class="chat-preview-meta">情绪：{{item.emotionText}}</view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="section-card adventure-card">
+      <view class="section-title">出门冒险</view>
+      <view class="muted">当前进度：{{adventureStatusText}}</view>
+      <view class="action-wrap">
+        <button
+          class="action-btn"
+          bindtap="onAdventureStartTap"
+          loading="{{adventureLoading && adventureStatus === 'loading'}}"
+          disabled="{{adventureLoading || adventureStatus === 'running' || adventureStatus === 'loading'}}"
+        >
+          开始冒险
+        </button>
+        <button
+          class="action-btn"
+          bindtap="onAdventureQueryTap"
+          loading="{{adventureLoading && adventureStatus !== 'loading'}}"
+          disabled="{{adventureLoading || !adventureId}}"
+        >
+          查询结果
+        </button>
+      </view>
+
+      <view wx:if="{{adventureStatus === 'running'}}" class="muted">
+        冒险进行中，预计剩余 {{adventureResult.etaSeconds || '-'}} 秒
+      </view>
+
+      <view wx:if="{{adventureResult}}" class="adventure-result">
+        <view>冒险编号：{{adventureResult.adventureId}}</view>
+        <view>结果类型：{{adventureResultTypeText}}</view>
+        <view>结果说明：{{adventureResult.resultMessage || '-'}}</view>
+        <view>奖励信息：{{adventureRewardText}}</view>
+        <view>状态变化：{{adventureStateUpdateText}}</view>
+      </view>
+
+      <view wx:if="{{adventureErrorText}}" class="error-text">{{adventureErrorText}}</view>
+    </view>
+  </block>
+</view>

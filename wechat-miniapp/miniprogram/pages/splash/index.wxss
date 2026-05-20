@@ -1,0 +1,11 @@
+.splash {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.error-text {
+  color: var(--danger);
+  margin-top: 16rpx;
+}

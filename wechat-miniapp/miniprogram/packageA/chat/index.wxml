@@ -1,0 +1,48 @@
+<view class="page-container chat-page">
+  <view class="section-card">
+    <view class="section-title">和宠物聊天</view>
+    <view class="muted">宠物编号：{{petId || "-"}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="section-card">
+    <view class="muted">正在加载聊天记录...</view>
+  </view>
+
+  <view wx:if="{{errorText}}" class="section-card">
+    <view class="error-text">{{errorText}}</view>
+    <button class="btn-primary" bindtap="loadHistory">重试</button>
+  </view>
+
+  <view wx:if="{{emptyText && !loading}}" class="section-card">
+    <view class="muted">{{emptyText}}</view>
+  </view>
+
+  <view class="section-card" wx:if="{{messageList.length > 0}}">
+    <block wx:for="{{messageList}}" wx:key="id">
+      <view class="msg-row {{item.role === 'user' ? 'msg-user' : 'msg-pet'}}">
+        <view class="msg-role">{{item.roleText}}</view>
+        <view class="msg-bubble">{{item.content}}</view>
+        <view class="msg-meta" wx:if="{{item.emotionText}}">情绪：{{item.emotionText}}</view>
+        <view class="msg-meta">{{item.createdAtText}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="input-wrap">
+    <input
+      class="chat-input"
+      value="{{inputValue}}"
+      bindinput="onInputChange"
+      placeholder="和它说点什么吧..."
+      maxlength="500"
+    />
+    <button
+      class="btn-primary send-btn"
+      bindtap="onSendTap"
+      loading="{{sending}}"
+      disabled="{{sending || !inputValue}}"
+    >
+      {{sending ? "发送中..." : "发送"}}
+    </button>
+  </view>
+</view>

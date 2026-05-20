@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&#23545;&#35805;&#31383;&#21475;&#36827;&#24230;&#21518;&#21488;</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: rgba(18, 18, 22, 0.94);
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #f97316;
+      --accent: #38bdf8;
+      --todo: #6b7280;
+      --doing: #0ea5a4;
+      --blocked: #f97316;
+      --done: #22c55e;
+      --radius: 22px;
+      --glow: 0 22px 60px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Aptos", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(249, 115, 22, 0.18), transparent 22%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 18%),
+        linear-gradient(180deg, #080809 0%, #050505 100%);
+    }
+    .wrap { max-width: 1560px; margin: 0 auto; padding: 22px 18px 38px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 0.9fr); gap: 18px; margin-bottom: 18px; }
+    .hero-main, .hero-side, .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--glow);
+      backdrop-filter: blur(14px);
+    }
+    .hero-main { padding: 28px; }
+    .eyebrow {
+      margin-bottom: 10px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .title { margin: 0 0 12px; font-size: 38px; line-height: 1.04; font-weight: 800; }
+    .sub { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .hero-side { padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .metric {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+      min-height: 112px;
+    }
+    .metric-label { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    .metric-value { font-size: 32px; font-weight: 800; line-height: 1; }
+    .metric-sub { margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .panel { padding: 18px; margin-bottom: 18px; }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-title h2, .panel-title h3 { margin: 0; font-size: 17px; }
+    .hint { color: var(--muted); font-size: 12px; text-align: right; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(280px, 1.5fr) minmax(180px, 0.8fr) minmax(160px, 0.8fr) auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .summary-card { padding: 16px; border-radius: 18px; color: white; min-height: 106px; }
+    .summary-card small { display: block; font-size: 12px; opacity: 0.84; margin-bottom: 14px; }
+    .summary-card strong { display: block; font-size: 30px; line-height: 1; margin-bottom: 8px; }
+    .summary-card span { display: block; font-size: 12px; opacity: 0.84; }
+    .todo-card { background: linear-gradient(135deg, #4b5563, #1f2937); }
+    .doing-card { background: linear-gradient(135deg, #0ea5a4, #155e75); }
+    .blocked-card { background: linear-gradient(135deg, #f97316, #9a3412); }
+    .done-card { background: linear-gradient(135deg, #22c55e, #166534); }
+    .board-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .lane { border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,0.025); overflow: hidden; min-height: 260px; }
+    .lane-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); }
+    .lane-body { padding: 12px; display: grid; gap: 10px; }
+    .mini-card { padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
+    .mini-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; line-height: 1.45; }
+    .mini-meta, .mini-desc { color: var(--muted); font-size: 12px; line-height: 1.6; word-break: break-word; }
+    .table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.02); }
+    table { width: 100%; min-width: 1200px; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+    th { color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; background: rgba(255,255,255,0.02); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: white; margin-bottom: 8px;
+    }
+    .status-todo { background: rgba(107,114,128,0.8); }
+    .status-in_progress { background: rgba(14,165,164,0.84); }
+    .status-blocked { background: rgba(249,115,22,0.84); }
+    .status-done { background: rgba(34,197,94,0.84); }
+    .progress-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .progress-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .progress-value {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .progress-note {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: right;
+      word-break: break-word;
+    }
+    .progress-bar { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--primary)); transition: width 180ms ease; }
+    .progress-warning {
+      color: #fdba74;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.22);
+    }
+    .row-actions { display: flex; flex-direction: column; gap: 8px; }
+    .bottom-zone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(340px, 0.95fr); gap: 18px; }
+    .legend { display: grid; gap: 10px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); font-size: 13px; }
+    .legend-left { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; }
+    .todo-dot { background: var(--todo); }
+    .doing-dot { background: var(--doing); }
+    .blocked-dot { background: var(--blocked); }
+    .done-dot { background: var(--done); }
+    .stack-note { padding: 14px; border: 1px solid rgba(249,115,22,0.26); border-radius: 16px; background: rgba(249,115,22,0.08); color: #fed7aa; font-size: 12px; line-height: 1.6; margin-top: 14px; }
+    .form-grid { display: grid; gap: 10px; }
+    .archive-box { margin-top: 12px; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
+    .archive-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .archive-title { font-size: 14px; font-weight: 700; }
+    .archive-time, .archive-desc, .archive-list { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .archive-list { margin: 10px 0 0; padding-left: 18px; }
+    .empty { padding: 16px 0 6px; color: var(--muted); font-size: 12px; }
+    input, select, textarea, button {
+      width: 100%; border-radius: 14px; border: 1px solid var(--line); padding: 11px 12px; font-size: 14px;
+      color: var(--text); background: rgba(255,255,255,0.04);
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 38px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23e5e7eb' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+    }
+    select option {
+      color: #111827;
+      background: #ffffff;
+    }
+    select option:checked {
+      color: #ffffff;
+      background: #2563eb;
+    }
+    select option:disabled {
+      color: #6b7280;
+      background: #f3f4f6;
+    }
+    textarea { resize: vertical; min-height: 82px; }
+    button { cursor: pointer; font-weight: 700; }
+    .btn-primary { color: white; background: linear-gradient(135deg, #f97316, #ea580c); border: none; }
+    .btn-secondary { color: white; background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; }
+    .btn-outline { color: var(--text); background: rgba(255,255,255,0.02); }
+    .btn-danger { color: white; background: rgba(239,68,68,0.9); border: none; }
+    .refresh { width: auto; padding: 0 16px; white-space: nowrap; }
+    @media (max-width: 1180px) {
+      .hero, .bottom-zone, .board-grid { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 14px 10px 24px; }
+      .title { font-size: 30px; }
+      .hero-side, .summary { grid-template-columns: 1fr; }
+      .panel-title { align-items: flex-start; flex-direction: column; }
+      .hint { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">Progress Command</div>
+        <h1 class="title">&#22810;&#23545;&#35805;&#31383;&#21475;&#36827;&#24230;&#25511;&#21046;&#21488;</h1>
+        <p class="sub">&#36827;&#24230;&#30475;&#26495;&#29616;&#22312;&#26159;&#26680;&#24515;&#21306;&#22495;&#12290;&#20808;&#30475;&#38459;&#22622;&#21644;&#36827;&#34892;&#20013;&#65292;&#20877;&#30475;&#26126;&#32454;&#34920;&#21644;&#24402;&#26723;&#65292;&#25226;&#22823;&#37096;&#20998;&#27880;&#24847;&#21147;&#38598;&#20013;&#21040;&#27491;&#22312;&#25512;&#36827;&#30340;&#31383;&#21475;&#12290;</p>
+      </div>
+      <div class="hero-side">
+        <div class="metric"><div class="metric-label">&#27963;&#36291;&#31383;&#21475;</div><div class="metric-value" id="metaTotal">0</div><div class="metric-sub">&#25152;&#26377;&#24050;&#25509;&#20837;&#23545;&#35805;&#31383;&#21475;</div></div>
+        <div class="metric"><div class="metric-label">&#38459;&#22622;&#31383;&#21475;</div><div class="metric-value" id="metaBlocked">0</div><div class="metric-sub">&#20248;&#20808;&#25490;&#38556;&#30446;&#26631;</div></div>
+        <div class="metric"><div class="metric-label">&#24402;&#26723;&#27425;&#25968;</div><div class="metric-value" id="metaArchives">0</div><div class="metric-sub">&#38454;&#27573;&#24555;&#29031;&#32047;&#35745;</div></div>
+        <div class="metric"><div class="metric-label">&#26368;&#21518;&#26356;&#26032;</div><div class="metric-value" id="metaUpdated" style="font-size:16px;">-</div><div class="metric-sub">&#30475;&#26495;&#26368;&#26032;&#20889;&#20837;&#26102;&#38388;</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>&#36827;&#24230;&#30475;&#26495;</h2>
+        <span class="hint">&#20808;&#30475;&#27010;&#35272;&#65292;&#20877;&#30475;&#28966;&#28857;&#21644;&#35814;&#32454;&#25968;&#25454;</span>
+      </div>
+
+      <div class="toolbar">
+        <input id="filterKeyword" placeholder="&#25628;&#32034; agentId / &#31383;&#21475;&#21517; / &#37324;&#31243;&#30865; / &#38459;&#22622;&#39033; / &#19979;&#19968;&#27493;" />
+        <input id="filterOwner" placeholder="&#25353;&#36127;&#36131;&#20154;&#31579;&#36873;" />
+        <select id="filterStatus">
+          <option value="">&#20840;&#37096;&#29366;&#24577;</option>
+          <option value="todo">&#24453;&#21150;</option>
+          <option value="in_progress">&#36827;&#34892;&#20013;</option>
+          <option value="blocked">&#38459;&#22622;</option>
+          <option value="done">&#24050;&#23436;&#25104;</option>
+        </select>
+        <button id="refreshBtn" class="btn-outline refresh">&#21047;&#26032;&#30475;&#26495;</button>
+      </div>
+
+      <div class="summary" id="summary"></div>
+      <div class="board-grid" id="boardGrid"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent ID</th>
+              <th>&#31383;&#21475;</th>
+              <th>&#36127;&#36131;&#20154;</th>
+              <th>&#37324;&#31243;&#30865;</th>
+              <th>&#29366;&#24577;</th>
+              <th>&#36827;&#24230;</th>
+              <th>&#38459;&#22622;&#39033;</th>
+              <th>&#19979;&#19968;&#27493;</th>
+              <th>&#26356;&#26032;&#26102;&#38388;</th>
+              <th>&#25805;&#20316;</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bottom-zone">
+      <div class="panel">
+        <div class="panel-title">
+          <h3>&#26032;&#22686;&#25110;&#34917;&#24405;</h3>
+          <span class="hint">&#25163;&#21160;&#32500;&#25252;&#20010;&#21035;&#31383;&#21475;&#26102;&#20351;&#29992;</span>
+        </div>
+        <div class="form-grid">
+          <input id="agentId" placeholder="Agent ID&#65288;&#21487;&#36873;&#65289;" />
+          <input id="windowName" placeholder="&#23545;&#35805;&#31383;&#21475;&#21517;&#31216;" />
+          <input id="owner" placeholder="&#36127;&#36131;&#20154;" />
+          <input id="milestone" placeholder="&#24403;&#21069;&#37324;&#31243;&#30865;" />
+          <select id="status">
+            <option value="todo">&#24453;&#21150;</option>
+            <option value="in_progress">&#36827;&#34892;&#20013;</option>
+            <option value="blocked">&#38459;&#22622;</option>
+            <option value="done">&#24050;&#23436;&#25104;</option>
+          </select>
+          <input id="progress" type="number" min="0" max="100" placeholder="&#36827;&#24230;&#65288;0-100&#65289;" />
+          <textarea id="blocker" placeholder="&#38459;&#22622;&#39033;"></textarea>
+          <textarea id="nextAction" placeholder="&#19979;&#19968;&#27493;&#21160;&#20316;"></textarea>
+          <button id="createBtn" class="btn-primary">&#26032;&#22686;&#31383;&#21475;&#36827;&#24230;</button>
+        </div>
+        <div class="stack-note">&#22914;&#26524;&#20854;&#20182;&#23545;&#35805;&#31383;&#21475;&#24050;&#32463;&#25509;&#20837;&#33258;&#21160;&#19978;&#25253;&#65292;&#36825;&#37324;&#26356;&#36866;&#21512;&#34917;&#24405;&#20020;&#26102;&#39033;&#25110;&#20462;&#27491;&#20010;&#21035;&#23383;&#27573;&#12290;</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h3>&#29366;&#24577;&#35828;&#26126;</h3>
+          <span class="hint">&#24110;&#21161;&#24555;&#36895;&#21028;&#26029;</span>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-left"><span class="dot todo-dot"></span><span>&#24453;&#21150;</span></div><span class="hint">&#23578;&#26410;&#24320;&#22987;</span></div>
+          <div class="legend-item"><div class="legend-left"><span class="dot doing-dot"></span><span>&#36827;&#34892;&#20013;</span></div><span class="hint">&#25345;&#32493;&#25512;&#36827;</span></div>
+          <div class="legend-item"><div class="legend-left"><span class="dot blocked-dot"></span><span>&#38459;&#22622;</span></div><span class="hint">&#20248;&#20808;&#22788;&#29702;</span></div>
+          <div class="legend-item"><div class="legend-left"><span class="dot done-dot"></span><span>&#24050;&#23436;&#25104;</span></div><span class="hint">&#21487;&#24402;&#26723;&#27784;&#28140;</span></div>
+        </div>
+
+        <div class="panel-title" style="margin-top:18px;">
+          <h3>&#26412;&#36718;&#24402;&#26723;</h3>
+          <span class="hint">&#25910;&#21475;&#19968;&#36718;&#32467;&#26524;</span>
+        </div>
+        <div class="form-grid">
+          <input id="archiveTitle" placeholder="&#24402;&#26723;&#26631;&#39064;&#65292;&#20363;&#22914;&#65306;&#31532; 3 &#36718;&#32852;&#35843;&#25910;&#21475;" />
+          <textarea id="archiveSummary" placeholder="&#26412;&#36718;&#24635;&#32467;"></textarea>
+          <textarea id="archiveCompleted" placeholder="&#24050;&#23436;&#25104;&#20107;&#39033;&#65292;&#27599;&#34892;&#19968;&#26465;"></textarea>
+          <textarea id="archiveRisks" placeholder="&#39118;&#38505; / &#38459;&#22622;&#65292;&#27599;&#34892;&#19968;&#26465;"></textarea>
+          <textarea id="archiveNextFocus" placeholder="&#19979;&#19968;&#36718;&#37325;&#28857;&#65292;&#27599;&#34892;&#19968;&#26465;"></textarea>
+          <button id="archiveBtn" class="btn-secondary">&#29983;&#25104;&#36845;&#20195;&#24402;&#26723;</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h3>&#24402;&#26723;&#26102;&#38388;&#32447;</h3>
+          <span class="hint">&#26597;&#30475;&#21382;&#21490;&#24555;&#29031;</span>
+        </div>
+        <div id="archives"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API = "/api/v1/progress";
+    const labels = {
+      todo: "\u5f85\u529e",
+      in_progress: "\u8fdb\u884c\u4e2d",
+      blocked: "\u963b\u585e",
+      done: "\u5df2\u5b8c\u6210"
+    };
+
+    const state = { board: { items: [], archives: [], meta: {} }, filtered: [] };
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      const data = await response.json();
+      if (!response.ok || data.code !== 0) {
+        throw new Error(data.message || "\u8bf7\u6c42\u5931\u8d25");
+      }
+      return data.data;
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function formatTime(value) {
+      return value ? new Date(value).toLocaleString() : "-";
+    }
+
+    function normalizeLines(text) {
+      return text.split("\n").map((item) => item.trim()).filter(Boolean);
+    }
+
+    function getCounts(items) {
+      const counts = { todo: 0, in_progress: 0, blocked: 0, done: 0 };
+      items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
+      return counts;
+    }
+
+    function renderSummary(items) {
+      const counts = getCounts(items);
+      const total = items.length;
+      document.getElementById("summary").innerHTML = `
+        <div class="summary-card todo-card"><small>\u5f85\u529e</small><strong>${counts.todo}</strong><span>${total ? Math.round((counts.todo / total) * 100) : 0}% \u5360\u6bd4</span></div>
+        <div class="summary-card doing-card"><small>\u8fdb\u884c\u4e2d</small><strong>${counts.in_progress}</strong><span>\u4e3b\u5de5\u4f5c\u6d41\u7a97\u53e3</span></div>
+        <div class="summary-card blocked-card"><small>\u963b\u585e</small><strong>${counts.blocked}</strong><span>\u9700\u8981\u4f18\u5148\u6e05\u7406</span></div>
+        <div class="summary-card done-card"><small>\u5df2\u5b8c\u6210</small><strong>${counts.done}</strong><span>\u53ef\u8fdb\u5165\u5f52\u6863</span></div>
+      `;
+      document.getElementById("metaTotal").textContent = state.board.items.length;
+      document.getElementById("metaBlocked").textContent = counts.blocked;
+      document.getElementById("metaArchives").textContent = (state.board.archives || []).length;
+      document.getElementById("metaUpdated").textContent = formatTime(state.board.meta.updatedAt);
+    }
+
+    function renderBoardGrid(items) {
+      const groups = [
+        { title: "\u4f18\u5148\u5904\u7406", items: items.filter((item) => item.status === "blocked") },
+        { title: "\u6b63\u5728\u63a8\u8fdb", items: items.filter((item) => item.status === "in_progress") },
+        { title: "\u6700\u8fd1\u5b8c\u6210", items: items.filter((item) => item.status === "done").slice(0, 6) }
+      ];
+
+      document.getElementById("boardGrid").innerHTML = groups.map((group) => `
+        <div class="lane">
+          <div class="lane-head"><strong>${group.title}</strong><span>${group.items.length} \u9879</span></div>
+          <div class="lane-body">
+            ${group.items.length ? group.items.map((item) => `
+              <div class="mini-card">
+                <div class="mini-title">${escapeHtml(item.windowName)}</div>
+                <div class="mini-meta">${escapeHtml(item.agentId || "\u672a\u7ed1\u5b9a agentId")} ? ${escapeHtml(item.owner || "\u672a\u5206\u914d")}</div>
+                <div class="mini-desc">${escapeHtml(item.blocker || item.nextAction || item.milestone || "\u6682\u65e0\u8bf4\u660e")}</div>
+              </div>
+            `).join("") : '<div class="empty">\u5f53\u524d\u6ca1\u6709\u76f8\u5173\u7a97\u53e3\u3002</div>'}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function statusPill(status) {
+      return `<span class="status-pill status-${status}">${labels[status] || status}</span>`;
+    }
+
+    function getProgressMeta(item) {
+      const raw = Number(item.progress || 0);
+      const progress = Math.max(0, Math.min(100, raw));
+
+      if (item.status === "done") {
+        return {
+          progress,
+          note: progress === 100 ? "任务已完成" : "已完成，建议补齐到 100%",
+          warning: progress === 100 ? "" : "当前状态是“已完成”，通常建议进度为 100%。"
+        };
+      }
+
+      if (item.status === "blocked") {
+        return {
+          progress,
+          note: "当前已阻塞",
+          warning: progress === 100 ? "当前状态是“阻塞”，但进度显示为 100%，建议核对状态或进度。" : ""
+        };
+      }
+
+      if (item.status === "in_progress") {
+        return {
+          progress,
+          note: progress === 100 ? "执行中，接近收口" : "持续推进中",
+          warning: progress === 100 ? "当前状态是“进行中”，但进度已到 100%，建议改为“已完成”或下调进度。" : ""
+        };
+      }
+
+      return {
+        progress,
+        note: progress === 0 ? "尚未开始" : "待办但已有预估进展",
+        warning: progress > 0 ? "当前状态是“待办”，但进度已大于 0，建议核对状态。" : ""
+      };
+    }
+
+    function rowTemplate(item) {
+      const progressMeta = getProgressMeta(item);
+      return `
+        <tr>
+          <td>${escapeHtml(item.agentId || "-")}</td>
+          <td>${escapeHtml(item.windowName)}</td>
+          <td><input value="${escapeHtml(item.owner)}" data-id="${item.id}" data-field="owner" /></td>
+          <td><input value="${escapeHtml(item.milestone)}" data-id="${item.id}" data-field="milestone" /></td>
+          <td>
+            ${statusPill(item.status)}
+            <select data-id="${item.id}" data-field="status">
+              <option value="todo" ${item.status === "todo" ? "selected" : ""}>\u5f85\u529e</option>
+              <option value="in_progress" ${item.status === "in_progress" ? "selected" : ""}>\u8fdb\u884c\u4e2d</option>
+              <option value="blocked" ${item.status === "blocked" ? "selected" : ""}>\u963b\u585e</option>
+              <option value="done" ${item.status === "done" ? "selected" : ""}>\u5df2\u5b8c\u6210</option>
+            </select>
+          </td>
+          <td>
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <div class="progress-value">${progressMeta.progress}%</div>
+                <div class="progress-note">${progressMeta.note}</div>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${progressMeta.progress}%;"></div></div>
+              <input type="number" min="0" max="100" value="${item.progress}" data-id="${item.id}" data-field="progress" />
+              ${progressMeta.warning ? `<div class="progress-warning">${progressMeta.warning}</div>` : ""}
+            </div>
+          </td>
+          <td><textarea data-id="${item.id}" data-field="blocker">${escapeHtml(item.blocker || "")}</textarea></td>
+          <td><textarea data-id="${item.id}" data-field="nextAction">${escapeHtml(item.nextAction || "")}</textarea></td>
+          <td>${formatTime(item.updatedAt)}</td>
+          <td><div class="row-actions"><button class="btn-outline" data-save="${item.id}">\u4fdd\u5b58</button><button class="btn-danger" data-del="${item.id}">\u5220\u9664</button></div></td>
+        </tr>
+      `;
+    }
+
+    function renderRows(items) {
+      const body = document.getElementById("rows");
+      if (!items.length) {
+        body.innerHTML = '<tr><td colspan="10" class="empty">\u5f53\u524d\u7b5b\u9009\u6761\u4ef6\u4e0b\u6ca1\u6709\u7a97\u53e3\u8bb0\u5f55\u3002</td></tr>';
+        return;
+      }
+      body.innerHTML = items.map(rowTemplate).join("");
+    }
+
+    function renderArchiveList(title, items) {
+      const normalized = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (!normalized.length) return "";
+      return `<div style="margin-top:10px;"><strong style="font-size:12px;">${title}</strong><ul class="archive-list">${normalized.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>`;
+    }
+
+    function renderArchives(archives) {
+      const el = document.getElementById("archives");
+      if (!archives.length) {
+        el.innerHTML = '<div class="empty">\u8fd8\u6ca1\u6709\u5f52\u6863\u8bb0\u5f55\uff0c\u5b8c\u6210\u4e00\u8f6e\u5f00\u53d1\u540e\u53ef\u4ee5\u5728\u8fd9\u91cc\u6c89\u6dc0\u5feb\u7167\u3002</div>';
+        return;
+      }
+      el.innerHTML = archives.map((archive) => `
+        <div class="archive-box">
+          <div class="archive-head"><div class="archive-title">${escapeHtml(archive.title)}</div><div class="archive-time">${formatTime(archive.snapshotAt)}</div></div>
+          <div class="archive-desc">${escapeHtml(archive.summary || "\u65e0\u6458\u8981")}</div>
+          ${renderArchiveList("\u5df2\u5b8c\u6210", archive.completed)}
+          ${renderArchiveList("\u98ce\u9669\u9879", archive.risks)}
+          ${renderArchiveList("\u4e0b\u4e00\u8f6e\u91cd\u70b9", archive.nextFocus)}
+        </div>
+      `).join("");
+    }
+
+    function collectCreatePayload() {
+      return {
+        agentId: document.getElementById("agentId").value.trim(),
+        windowName: document.getElementById("windowName").value.trim(),
+        owner: document.getElementById("owner").value.trim() || "Unassigned",
+        milestone: document.getElementById("milestone").value.trim() || "Undefined",
+        status: document.getElementById("status").value,
+        progress: Number(document.getElementById("progress").value || 0),
+        blocker: document.getElementById("blocker").value.trim(),
+        nextAction: document.getElementById("nextAction").value.trim()
+      };
+    }
+
+    function collectArchivePayload() {
+      return {
+        title: document.getElementById("archiveTitle").value.trim(),
+        summary: document.getElementById("archiveSummary").value.trim(),
+        completed: normalizeLines(document.getElementById("archiveCompleted").value),
+        risks: normalizeLines(document.getElementById("archiveRisks").value),
+        nextFocus: normalizeLines(document.getElementById("archiveNextFocus").value)
+      };
+    }
+
+    function collectRowPayload(id) {
+      const fields = document.querySelectorAll(`[data-id="${id}"]`);
+      const payload = {};
+      fields.forEach((field) => {
+        const key = field.dataset.field;
+        payload[key] = key === "progress" ? Number(field.value || 0) : field.value.trim();
+      });
+      return payload;
+    }
+
+    function applyFilters() {
+      const status = document.getElementById("filterStatus").value;
+      const owner = document.getElementById("filterOwner").value.trim().toLowerCase();
+      const keyword = document.getElementById("filterKeyword").value.trim().toLowerCase();
+      state.filtered = state.board.items.filter((item) => {
+        const joined = [item.agentId, item.windowName, item.milestone, item.blocker, item.nextAction].join(" ").toLowerCase();
+        return (!status || item.status === status)
+          && (!owner || String(item.owner || "").toLowerCase().includes(owner))
+          && (!keyword || joined.includes(keyword));
+      });
+      renderSummary(state.filtered);
+      renderBoardGrid(state.filtered);
+      renderRows(state.filtered);
+    }
+
+    async function loadBoard() {
+      state.board = await request(API);
+      renderArchives(state.board.archives || []);
+      applyFilters();
+    }
+
+    async function createItem() {
+      const payload = collectCreatePayload();
+      if (!payload.windowName) {
+        alert("\u8bf7\u586b\u5199\u5bf9\u8bdd\u7a97\u53e3\u540d\u79f0");
+        return;
+      }
+      await request(API, { method: "POST", body: JSON.stringify(payload) });
+      clearCreateForm();
+      await loadBoard();
+    }
+
+    async function saveItem(id) {
+      const payload = collectRowPayload(id);
+      await request(`${API}/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+      await loadBoard();
+    }
+
+    async function deleteItem(id) {
+      if (!confirm("\u786e\u8ba4\u5220\u9664\u8fd9\u4e2a\u7a97\u53e3\u8fdb\u5ea6\u5417\uff1f")) return;
+      await request(`${API}/${id}`, { method: "DELETE" });
+      await loadBoard();
+    }
+
+    async function createArchive() {
+      const payload = collectArchivePayload();
+      if (!payload.title) {
+        alert("\u8bf7\u586b\u5199\u5f52\u6863\u6807\u9898");
+        return;
+      }
+      await request(`${API}/archives`, { method: "POST", body: JSON.stringify(payload) });
+      clearArchiveForm();
+      await loadBoard();
+    }
+
+    function clearCreateForm() {
+      document.getElementById("agentId").value = "";
+      document.getElementById("windowName").value = "";
+      document.getElementById("owner").value = "";
+      document.getElementById("milestone").value = "";
+      document.getElementById("status").value = "todo";
+      document.getElementById("progress").value = "";
+      document.getElementById("blocker").value = "";
+      document.getElementById("nextAction").value = "";
+    }
+
+    function clearArchiveForm() {
+      document.getElementById("archiveTitle").value = "";
+      document.getElementById("archiveSummary").value = "";
+      document.getElementById("archiveCompleted").value = "";
+      document.getElementById("archiveRisks").value = "";
+      document.getElementById("archiveNextFocus").value = "";
+    }
+
+    document.getElementById("createBtn").addEventListener("click", createItem);
+    document.getElementById("archiveBtn").addEventListener("click", createArchive);
+    document.getElementById("refreshBtn").addEventListener("click", loadBoard);
+    document.getElementById("filterStatus").addEventListener("change", applyFilters);
+    document.getElementById("filterOwner").addEventListener("input", applyFilters);
+    document.getElementById("filterKeyword").addEventListener("input", applyFilters);
+    document.getElementById("rows").addEventListener("click", async (event) => {
+      const saveId = event.target.getAttribute("data-save");
+      const delId = event.target.getAttribute("data-del");
+      if (saveId) await saveItem(saveId);
+      if (delId) await deleteItem(delId);
+    });
+
+    loadBoard().catch((error) => alert(error.message));
+  </script>
+</body>
+</html>

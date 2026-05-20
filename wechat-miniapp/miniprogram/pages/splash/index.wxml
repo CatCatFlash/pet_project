@@ -1,0 +1,9 @@
+<view class="page-container splash">
+  <view class="section-card">
+    <view class="section-title">宠物AI陪伴</view>
+    <view class="muted">让它每天都等你回家</view>
+    <view class="muted">{{ loadingText }}</view>
+    <view wx:if="{{errorText}}" class="error-text">{{ errorText }}</view>
+  </view>
+  <button wx:if="{{errorText}}" class="btn-primary" bindtap="retryBootstrap">重试</button>
+</view>

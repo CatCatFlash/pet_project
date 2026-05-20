@@ -1,0 +1,12 @@
+.url-text {
+  word-break: break-all;
+  color: var(--text-secondary);
+  background: #f8fafc;
+  padding: 12rpx;
+  border-radius: 12rpx;
+}
+
+.error-text {
+  color: var(--danger);
+  margin-bottom: 12rpx;
+}

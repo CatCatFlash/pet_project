@@ -1,0 +1,19 @@
+:root {
+  --brand-color: #2b7fff;
+  --brand-color-dark: #1d68e6;
+  --bg-page: #f4f6fb;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --danger: #ef4444;
+}
+
+.btn-primary {
+  background: var(--brand-color);
+  color: #ffffff;
+  border-radius: 14rpx;
+  font-size: 30rpx;
+}
+
+.btn-primary::after {
+  border: none;
+}

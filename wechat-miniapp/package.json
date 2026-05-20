@@ -1,0 +1,13 @@
+{
+  "name": "pet-ai-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WeChat Mini Program frontend for Pet AI Companion MVP",
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^3.12.0",
+    "typescript": "^5.6.3"
+  }
+}

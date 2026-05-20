@@ -1,0 +1,12 @@
+<view class="page-container">
+  <view class="section-card">
+    <view class="section-title">隐私说明（提审占位）</view>
+    <view class="muted">正式上架前请替换为法务确认版本。</view>
+  </view>
+
+  <view class="section-card">
+    <block wx:for="{{sections}}" wx:key="*this">
+      <view class="policy-line">{{index + 1}}. {{item}}</view>
+    </block>
+  </view>
+</view>

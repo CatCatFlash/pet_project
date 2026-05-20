@@ -1,0 +1,40 @@
+<view class="page-container">
+  <view class="section-card">
+    <view class="section-title">第一步：选择素材</view>
+    <view class="muted">支持上传 1 张图片或 1 段视频。</view>
+    <button class="btn-primary" disabled="{{uploading || validating}}" bindtap="chooseFile">选择文件</button>
+  </view>
+
+  <view class="section-card" wx:if="{{filePath}}">
+    <view class="section-title">第二步：预览素材</view>
+    <image wx:if="{{localMediaType === 'image'}}" src="{{filePath}}" mode="aspectFit" class="preview-media" />
+    <video wx:if="{{localMediaType === 'video'}}" src="{{filePath}}" controls class="preview-media"></video>
+    <view class="muted">已选素材，可继续上传校验</view>
+  </view>
+
+  <view class="section-card" wx:if="{{filePath}}">
+    <view class="section-title">第三步：上传并校验</view>
+    <button class="btn-primary" disabled="{{uploading || validating}}" loading="{{uploading || validating}}" bindtap="uploadAndValidate">
+      {{ uploading ? "上传中..." : (validating ? "校验中..." : "开始校验") }}
+    </button>
+    <view wx:if="{{mediaId}}" class="muted">素材编号：{{ mediaId }}</view>
+    <view wx:if="{{errorText}}" class="error-text">{{ errorText }}</view>
+  </view>
+
+  <view class="section-card validate-card {{validateResult.valid ? 'validate-pass' : 'validate-reject'}}" wx:if="{{validateResult}}">
+    <view class="section-title">校验结果</view>
+    <view>识别到宠物：{{ validateResult.detectedPet ? "是" : "否" }}</view>
+    <view>宠物类型：{{ validatePetTypeText || "未知" }}</view>
+    <view>清晰度评分：{{ validateResult.qualityScore }}</view>
+    <view>是否可生成：{{ validateResult.valid ? "可以" : "暂不建议" }}</view>
+    <view wx:for="{{validateTipsText}}" wx:key="*this" class="muted">- {{item}}</view>
+  </view>
+
+  <button
+    class="btn-primary"
+    disabled="{{!validForGenerate || uploading || validating}}"
+    bindtap="goGenerate"
+  >
+    下一步：开始生成
+  </button>
+</view>
